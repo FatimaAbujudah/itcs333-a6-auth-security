@@ -17,10 +17,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $password = $_POST['password'] ?? '';
         
         $user = user_find($username);
-        $_SESSION['username'] = $user['username'];
+      
         if ($user && password_verify($password, $user['password_hash'])) {
             session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
+            $_SESSION['username'] = $user['username'];
             header('Location: dashboard.php', true, 302);
             exit;
         } else {
@@ -34,9 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="en"><head><meta charset="utf-8"><title>Login</title></head>
 <body>
   <h1>Login</h1>
+  <?php if ($error): ?><p><?= htmlspecialchars($error) ?></p><?php endif; ?>
   <form method="post" action="login.php">
     <label>Username <input name="username" required></label><br>
     <label>Password <input type="password" name="password" required></label><br>
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
     <button type="submit">Login</button>
   </form>
 </body></html>
